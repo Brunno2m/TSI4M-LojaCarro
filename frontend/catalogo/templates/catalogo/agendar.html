@@ -1,0 +1,30 @@
+{% extends 'catalogo/base.html' %}
+{% block title %}Agendar Test Drive | Brunno Car{% endblock %}
+{% block content %}
+<section class="container section auth-wrap"><div class="form-panel">
+  <a class="text-link" href="{% url 'catalogo:detalhes' carro.id %}">← Voltar ao veículo</a>
+  <p class="eyebrow" style="margin-top:18px">Test Drive · 30 minutos</p>
+  <h1>Agendar {{ carro.marca }} {{ carro.modelo }}</h1>
+  <p class="muted">Selecione uma data e um horário para consultar a disponibilidade. A reserva só será criada depois da confirmação.</p>
+  <form method="get" action="{% url 'catalogo:agendar' carro.id %}" class="stack-form">
+    {% for erro in formulario.non_field_errors %}<p class="erro-campo" role="alert">{{ erro }}</p>{% endfor %}
+    <div class="campo"><label for="{{ formulario.inicio.id_for_label }}">{{ formulario.inicio.label }}</label>
+    {{ formulario.inicio }}
+    {% for erro in formulario.inicio.errors %}<small role="alert" class="erro-campo">{{ erro }}</small>{% endfor %}
+    </div>
+    <button class="btn btn-full" type="submit">Verificar disponibilidade</button>
+  </form>
+  {% if disponibilidade %}
+    {% if disponibilidade.disponivel %}
+      <div class="notice" role="status">{{ disponibilidade.mensagem }}</div>
+      <form method="post" action="{% url 'catalogo:agendar' carro.id %}" class="stack-form">
+        {% csrf_token %}<input type="hidden" name="inicio" value="{{ inicio_api|slice:':16' }}">
+        <button class="btn btn-full" type="submit">Confirmar agendamento</button>
+      </form>
+      <p class="muted small">A disponibilidade será verificada novamente ao confirmar.</p>
+    {% else %}
+      <p class="alert" role="alert">{{ disponibilidade.mensagem }}</p>
+    {% endif %}
+  {% endif %}
+</div></section>
+{% endblock %}

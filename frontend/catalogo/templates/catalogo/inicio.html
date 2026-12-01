@@ -1,7 +1,49 @@
 {% extends 'catalogo/base.html' %}
-{% block title %}LojaCarro | Início{% endblock %}
+{% block title %}Brunno Car | Início{% endblock %}
 {% block content %}
-<section class="hero"><div class="container hero-inner"><div><p class="eyebrow">Seu caminho, sua escolha</p><h1>Encontre o carro<br>que combina com você.</h1><p>Confira nosso catálogo, compare as características e conheça cada veículo em detalhes.</p><a class="btn" href="{% url 'catalogo:listagem' %}">Explorar veículos <span aria-hidden="true">→</span></a></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 480 210" fill="none"><path d="M38 140 L56 104 120 90 169 42 310 42 359 91 425 102 445 140 445 163 38 163Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M123 90 H353 M166 42 L184 90 M300 42 L289 90 M39 127 H79 M402 127 H445" stroke="currentColor" stroke-width="2"/><circle cx="130" cy="163" r="30" fill="#132335" stroke="currentColor" stroke-width="3"/><circle cx="353" cy="163" r="30" fill="#132335" stroke="currentColor" stroke-width="3"/><circle cx="130" cy="163" r="12" stroke="currentColor"/><circle cx="353" cy="163" r="12" stroke="currentColor"/></svg><p>Conheça nosso estoque disponível</p></div></div></section>
-<section class="container section"><div class="section-head"><div><p class="eyebrow">Catálogo</p><h2>Veículos em destaque</h2></div><a class="text-link" href="{% url 'catalogo:listagem' %}">Ver todos →</a></div>
-{% if erro %}<div class="alert" role="alert">Não foi possível consultar os veículos. Verifique a disponibilidade do backend e tente novamente.</div>{% elif veiculos %}<div class="cards">{% for carro in veiculos %}{% include 'catalogo/card.html' %}{% endfor %}</div>{% else %}<div class="empty">Não há veículos disponíveis no momento.</div>{% endif %}</section>
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">BRUNNO CAR · EXCLUSIVIDADE AUTOMOTIVA</p>
+      <h1>Encontre seu próximo<br><span>grande carro.</span></h1>
+      <p>Uma experiência de compra à altura da sua próxima conquista. Conheça nossos veículos, confira cada detalhe e agende seu Test Drive.</p>
+      <div class="hero-actions">
+        <a class="btn" href="{% url 'catalogo:listagem' %}">Explorar catálogo <span aria-hidden="true">→</span></a>
+        {% if usuario_sessao.perfil == 'CLIENTE' %}
+          <a class="btn btn-secondary" href="{% url 'catalogo:meus_agendamentos' %}">Meus Test Drives</a>
+        {% elif not usuario_sessao %}
+          <a class="btn btn-secondary" href="{% url 'catalogo:entrar' %}">Agendar Test Drive</a>
+        {% endif %}
+      </div>
+      <div class="hero-tags"><span>Catálogo atualizado</span><span>Fotografias reais</span><span>Atendimento diferenciado</span></div>
+    </div>
+    <div class="hero-showcase">
+      {% if veiculos %}
+        {% with destaque=veiculos.0 %}
+          <a class="hero-showcase-link" href="{% url 'catalogo:detalhes' destaque.id %}">
+            <div class="hero-showcase-photo">
+              <img src="{% url 'catalogo:foto' destaque.id %}" alt="{{ destaque.marca }} {{ destaque.modelo }} — veículo disponível na Brunno Car" width="760" height="480">
+            </div>
+            <div class="hero-showcase-caption"><div><span>EM DESTAQUE</span><strong>{{ destaque.marca }} {{ destaque.modelo }}</strong></div><b>R$ {{ destaque.preco|floatformat:"2g" }}</b></div>
+          </a>
+        {% endwith %}
+      {% else %}
+        <div class="hero-showcase-empty"><div class="hero-emblem">BC</div><strong>BRUNNO <span>CAR</span></strong><p>Uma nova referência em experiência automotiva.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+<section class="container section">
+  <div class="section-head">
+    <div><p class="eyebrow">NOSSA SELEÇÃO</p><h2>Veículos em destaque</h2><p class="muted">Explore as opções disponíveis em nosso estoque.</p></div>
+    <a class="text-link" href="{% url 'catalogo:listagem' %}">Ver todos →</a>
+  </div>
+  {% if erro %}
+    <div class="alert" role="alert">Não foi possível consultar os veículos. Verifique a disponibilidade do backend e tente novamente.</div>
+  {% elif veiculos %}
+    <div class="cards">{% for carro in veiculos %}{% include 'catalogo/card.html' %}{% endfor %}</div>
+  {% else %}
+    <div class="empty"><h2>Não há veículos disponíveis no momento</h2><p>Consulte nosso catálogo novamente em breve.</p></div>
+  {% endif %}
+</section>
 {% endblock %}

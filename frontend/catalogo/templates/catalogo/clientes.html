@@ -1,5 +1,5 @@
 {% extends 'catalogo/base.html' %}
-{% block title %}Clientes | LojaCarro{% endblock %}
+{% block title %}Clientes | Brunno Car{% endblock %}
 {% block content %}
 <section class="container section">
   <div class="section-head">
@@ -7,7 +7,7 @@
       <a class="text-link" href="{% url 'catalogo:painel' %}">← Voltar ao painel</a>
       <p class="eyebrow" style="margin-top:14px">Área restrita</p>
       <h1>Clientes cadastrados</h1>
-      <p class="muted">Cadastre novos clientes ou desative acessos antigos.</p>
+      <p class="muted">Cadastre novos clientes ou desative acessos antigos de forma simples.</p>
     </div>
     <a href="{% url 'catalogo:painel_cliente_novo' %}" class="btn">+ Cadastrar cliente</a>
   </div>
@@ -23,7 +23,7 @@
           <td>{% if cliente.ativo %}<span class="estado">ATIVO</span>{% else %}<span class="estado estado-inativo">INATIVO</span>{% endif %}</td>
           <td>
             {% if cliente.ativo %}
-              <form method="post" action="{% url 'catalogo:painel_cliente_desativar' cliente.id %}" onsubmit="return confirm('Desativar o acesso de {{ cliente.nome|escapejs }}? O registro ficará no banco e não poderá fazer novo login.');">
+              <form method="post" action="{% url 'catalogo:painel_cliente_desativar' cliente.id %}" onsubmit="return confirm('Desativar o acesso de {{ cliente.nome|escapejs }}? O registro ficará salvo, mas sem novo login.');">
                 {% csrf_token %}
                 <button type="submit" class="link-button danger">Excluir acesso</button>
               </form>
@@ -38,6 +38,6 @@
       </tbody>
     </table>
   </div>
-  <p class="muted small">A exclusão é lógica (ativo = false). O histórico permanece no MySQL; o cliente deixa de poder realizar novos logins.</p>
+  <p class="muted small">A exclusão é lógica (ativo = false). O histórico permanece no MySQL e o cliente deixa de fazer novos logins.</p>
 </section>
 {% endblock %}

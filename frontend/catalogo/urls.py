@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import views, views_agendamentos
 
 app_name = "catalogo"
 urlpatterns = [
@@ -18,4 +18,10 @@ urlpatterns = [
     path("painel/veiculos/<int:carro_id>/editar/", views.painel_editar, name="painel_editar"),
     path("painel/veiculos/<int:carro_id>/desativar/", views.painel_desativar, name="painel_desativar"),
     path("painel/veiculos/<int:carro_id>/vender/", views.painel_vender, name="painel_vender"),
+    # Test Drives - Semana 3
+    path("veiculos/<int:carro_id>/agendar/", views_agendamentos.agendar, name="agendar"),
+    path("meus-agendamentos/", views_agendamentos.meus_agendamentos, name="meus_agendamentos"),
+    path("meus-agendamentos/<int:agendamento_id>/cancelar/", views_agendamentos.cancelar, name="cancelar_agendamento"),
+    path("painel/agendamentos/", views_agendamentos.painel_agendamentos, name="painel_agendamentos"),
+    path("painel/agendamentos/<int:agendamento_id>/<str:acao>/", views_agendamentos.painel_acao_agendamento, name="painel_acao_agendamento"),
 ]

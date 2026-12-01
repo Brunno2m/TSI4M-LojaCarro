@@ -1,26 +1,64 @@
 {% load static %}<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}LojaCarro{% endblock %}</title>
-<link rel="stylesheet" href="{% static 'catalogo/estilo.css' %}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0c">
+  <title>{% block title %}Brunno Car{% endblock %}</title>
+  {# Um novo nome evita que o navegador mantenha a folha antiga em cache #}
+  <link rel="stylesheet" href="{% static 'catalogo/brunno-premium-v2.css' %}?v=20261201b">
+  {# Estilos mínimos de segurança: a logo não expande a página mesmo sem CSS #}
+  <style>
+    .marca-logo{width:46px!important;height:46px!important;max-width:46px!important;max-height:46px!important;object-fit:cover!important;border-radius:10px}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .nav nav{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+    .nav-actions{display:flex;align-items:center;flex-wrap:wrap;gap:11px}
+    .nav-actions a{display:inline-flex}
+    .marca{display:inline-flex;align-items:center;gap:10px;flex-shrink:0}
+  </style>
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir ao conteúdo</a>
-<header class="topo"><div class="container nav">
-<a class="marca" href="{% url 'catalogo:inicio' %}"><span class="marca-icone">LC</span> Loja<span>Carro</span></a>
-<nav aria-label="Menu principal">
-<a href="{% url 'catalogo:inicio' %}">Início</a>
-<a href="{% url 'catalogo:listagem' %}">Veículos</a>
-{% if usuario_sessao %}
-{% if usuario_sessao.perfil == 'ADMIN' %}<a href="{% url 'catalogo:painel' %}">Painel</a>{% endif %}
-<span class="nav-user" title="Perfil: {{ usuario_sessao.perfil }}">{{ usuario_sessao.nome|default:usuario_sessao.email }}</span>
-<form action="{% url 'catalogo:sair' %}" method="post" class="nav-sair">{% csrf_token %}<button type="submit">Sair</button></form>
-{% else %}
-<a href="{% url 'catalogo:cadastro' %}">Criar conta</a>
-<a class="nav-entrar" href="{% url 'catalogo:entrar' %}">Entrar</a>
-{% endif %}
-</nav></div></header>
+<header class="topo">
+  <div class="container nav">
+    <a class="marca" href="{% url 'catalogo:inicio' %}" aria-label="Brunno Car — página inicial">
+      <img class="marca-logo" src="{% static 'catalogo/logo-brunno-car.png' %}" alt="" width="46" height="46">
+      <span class="marca-nome"><span class="marca-main">BRUNNO <em>CAR</em></span><small>EXPERIÊNCIA AUTOMOTIVA</small></span>
+    </a>
+    <nav aria-label="Menu principal">
+      <div class="nav-links">
+        <a href="{% url 'catalogo:inicio' %}">Início</a>
+        <a href="{% url 'catalogo:listagem' %}">Veículos</a>
+        {% if usuario_sessao.perfil == 'ADMIN' %}
+          <a href="{% url 'catalogo:painel' %}">Painel</a>
+          <a href="{% url 'catalogo:painel_agendamentos' %}">Test Drives</a>
+        {% elif usuario_sessao.perfil == 'CLIENTE' %}
+          <a href="{% url 'catalogo:meus_agendamentos' %}">Meus Test Drives</a>
+        {% endif %}
+      </div>
+      <div class="nav-actions">
+        {% if usuario_sessao %}
+          <span class="nav-user" title="Perfil: {{ usuario_sessao.perfil }}">{{ usuario_sessao.nome|default:usuario_sessao.email }}</span>
+          <form action="{% url 'catalogo:sair' %}" method="post" class="nav-sair">
+            {% csrf_token %}<button type="submit" class="nav-button">Sair</button>
+          </form>
+        {% else %}
+          <a class="nav-register" href="{% url 'catalogo:cadastro' %}">Criar conta</a>
+          <a class="nav-entrar" href="{% url 'catalogo:entrar' %}">Entrar</a>
+        {% endif %}
+      </div>
+    </nav>
+  </div>
+</header>
 <main id="conteudo">{% block content %}{% endblock %}</main>
-<footer><div class="container footer"><div><strong>LojaCarro</strong><p>Seu próximo veículo começa aqui.</p></div><small>Projeto acadêmico · Desenvolvimento Web na Nuvem · IFRN</small></div></footer>
-</body></html>
+<footer>
+  <div class="container footer">
+    <div>
+      <strong>BRUNNO <span>CAR</span></strong>
+      <p>Elegância automotiva, atendimento premium e experiência moderna.</p>
+    </div>
+    <small>Projeto acadêmico · Desenvolvimento Web na Nuvem · IFRN</small>
+  </div>
+</footer>
+</body>
+</html>

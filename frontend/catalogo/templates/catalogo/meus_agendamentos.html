@@ -1,0 +1,14 @@
+{% extends 'catalogo/base.html' %}
+{% block title %}Meus Test Drives | Brunno Car{% endblock %}
+{% block content %}
+<section class="container section">
+  <div class="section-head"><div><p class="eyebrow">Área do cliente</p><h1>Meus Test Drives</h1><p class="muted">Consulte seus agendamentos e cancele reservas futuras.</p></div><a class="btn" href="{% url 'catalogo:listagem' %}">Escolher veículo</a></div>
+  <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Nº</th><th>Veículo</th><th>Início</th><th>Fim</th><th>Status</th><th>Ação</th></tr></thead><tbody>
+    {% for a in agendamentos %}
+      <tr><td>#{{ a.id }}</td><td>{{ a.marca }} {{ a.modelo }}</td><td>{{ a.inicio_formatado }}</td><td>{{ a.fim_formatado }}</td><td><span class="estado">{{ a.status }}</span></td><td>
+      {% if a.pode_cancelar %}<form method="post" action="{% url 'catalogo:cancelar_agendamento' a.id %}">{% csrf_token %}<button class="link-button danger" type="submit">Cancelar reserva</button></form>{% else %}<span class="muted small">—</span>{% endif %}
+      </td></tr>
+    {% empty %}<tr><td colspan="6">Você ainda não possui agendamentos.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

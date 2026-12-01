@@ -41,10 +41,16 @@ public class TesteDrive {
     @Column(
             name = "criado_em",
             nullable = false,
-            insertable = false,
             updatable = false
     )
     private LocalDateTime criadoEm;
+
+    @PrePersist
+    protected void definirDataCriacao() {
+        if (criadoEm == null) {
+            criadoEm = LocalDateTime.now();
+        }
+    }
 
     @Column(name = "cancelado_em")
     private LocalDateTime canceladoEm;

@@ -77,7 +77,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/cadastro", "/auth/login").permitAll()
-                // GET /auth/clientes existente, POST e DELETE administrativos novos.
+
+                // Gestao de usuarios e veiculos da Semana 2.
                 .requestMatchers("/carro/admin", "/carro/admin/**", "/carro/logs",
                         "/auth/clientes", "/auth/clientes/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/carro", "/carro/listarCarros").permitAll()
@@ -87,6 +88,22 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/carro/{id}").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/carro/{id}").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/carro/{id}/vender").hasRole("ADMIN")
+
+                // Semana 3 - consulta publica de disponibilidade.
+                .requestMatchers(HttpMethod.GET, "/api/agendamentos/disponibilidade").permitAll()
+                // O cliente cria e consulta somente suas proprias reservas.
+                .requestMatchers(HttpMethod.POST, "/api/agendamentos").hasRole("CLIENTE")
+                .requestMatchers(HttpMethod.GET, "/api/agendamentos/meus").hasRole("CLIENTE")
+                // O administrador consulta todas as reservas, por data e veiculo.
+                .requestMatchers(HttpMethod.GET, "/api/agendamentos/admin").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/agendamentos/{id}/iniciar",
+                        "/api/agendamentos/{id}/concluir").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/agendamentos/{id}/cancelar")
+                        .hasAnyRole("CLIENTE", "ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/agendamentos/{id}")
+                        .hasAnyRole("CLIENTE", "ADMIN")
+
+                // Endpoints Thymeleaf e REST legados permanecem bloqueados.
                 .anyRequest().denyAll()
             )
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt ->

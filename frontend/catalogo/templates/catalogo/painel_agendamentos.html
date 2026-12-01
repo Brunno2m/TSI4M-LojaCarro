@@ -1,0 +1,22 @@
+{% extends 'catalogo/base.html' %}
+{% block title %}Test Drives | Administração Brunno Car{% endblock %}
+{% block content %}
+<section class="container section">
+  <a class="text-link" href="{% url 'catalogo:painel' %}">← Voltar ao painel</a>
+  <div class="section-head" style="margin-top:18px"><div><p class="eyebrow">Área administrativa</p><h1>Agendamentos de Test Drive</h1><p class="muted">Acompanhe reservas por data, veículo e status.</p></div></div>
+  <form method="get" action="{% url 'catalogo:painel_agendamentos' %}" class="filtros">
+    <div class="form-grid"><div class="campo"><label for="filtro-data">Data</label><input id="filtro-data" type="date" name="data" value="{{ data_filtro }}"></div><div class="campo"><label for="filtro-carro">ID do veículo</label><input id="filtro-carro" type="number" min="1" name="carroId" value="{{ carro_filtro }}"></div></div>
+    <div class="acoes"><button type="submit" class="btn">Aplicar filtros</button><a class="text-link" href="{% url 'catalogo:painel_agendamentos' %}">Limpar filtros</a></div>
+  </form>
+  <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Nº</th><th>Cliente</th><th>Veículo</th><th>Início</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+    {% for a in agendamentos %}<tr>
+      <td>#{{ a.id }}</td><td>{{ a.clienteNome }}</td><td>{{ a.marca }} {{ a.modelo }} (#{{ a.carroId }})</td><td>{{ a.inicio_formatado }}</td><td><span class="estado">{{ a.status }}</span></td>
+      <td><div class="acoes-tabela">
+        {% if a.pode_cancelar %}<form method="post" action="{% url 'catalogo:painel_acao_agendamento' a.id 'cancelar' %}">{% csrf_token %}<button class="link-button danger" type="submit">Cancelar</button></form>{% endif %}
+        {% if a.pode_iniciar %}<form method="post" action="{% url 'catalogo:painel_acao_agendamento' a.id 'iniciar' %}">{% csrf_token %}<button class="link-button" type="submit">Iniciar</button></form>{% endif %}
+        {% if a.status == 'EM_ANDAMENTO' %}<form method="post" action="{% url 'catalogo:painel_acao_agendamento' a.id 'concluir' %}">{% csrf_token %}<button class="link-button" type="submit">Concluir</button></form>{% endif %}
+      </div></td>
+    </tr>{% empty %}<tr><td colspan="6">Nenhum agendamento encontrado.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}
