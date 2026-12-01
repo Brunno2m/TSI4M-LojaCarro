@@ -1,16 +1,18 @@
-# LojaCarro — Trabalho Final
+# Brunno Car — LojaCarro | Trabalho Final
 
-Projeto desenvolvido para a disciplina **Desenvolvimento Web na Nuvem**, do IFRN.
+Projeto da disciplina **Desenvolvimento Web na Nuvem**, do Instituto Federal do Rio Grande do Norte (IFRN).
 
-**Branch utilizada:** `TrabalhoFinal`  
-**Situação:** backend da Semana 1 concluído; frontend Django e integração da Semana 2 implementados e testados nos principais fluxos.  
-**Atualização:** 23/11/2026.
+**Repositório:** [Brunno2m/TSI4M-LojaCarro](https://github.com/Brunno2m/TSI4M-LojaCarro/tree/TrabalhoFinal)  
+**Branch:** `TrabalhoFinal`  
+**Situação:** funcionalidades das **Semanas 1, 2 e 3** implementadas; fluxos de Test Drive validados no navegador e pelo Postman.  
+**Identidade visual:** **Brunno Car**, com tema premium em preto, dourado e cinza.  
+**Última atualização documental:** 30/11/2026.
 
 ## 1. Sobre o projeto
 
-O LojaCarro é um sistema para uma loja de veículos. O visitante pode consultar os carros disponíveis, ver fotografias e pesquisar por marca, modelo e preço. Um cliente pode criar sua conta e entrar no sistema. Já o administrador pode gerenciar os veículos e os cadastros de clientes.
+A **Brunno Car** é a identidade visual e comercial do projeto de software **LojaCarro**. A aplicação simula uma concessionária de veículos: visitantes podem consultar o catálogo, ver fotografias, pesquisar carros e consultar detalhes. Clientes podem criar conta, entrar e **agendar Test Drives de 30 minutos**. Administradores gerenciam veículos, clientes e reservas.
 
-O trabalho aproveita um projeto Java existente, que foi reorganizado para atender aos requisitos atuais da disciplina. Em vez de utilizar Angular, escolhemos **Django** para a interface, conforme a liberdade de escolha informada pelo professor.
+O trabalho evolui a partir de uma base Java/Spring Boot existente, utilizando o Django como frontend para as páginas web. O novo visual foi desenvolvido com **preto, dourado e camadas de cinza**, incluindo logotipo próprio. A mudança de marca não altera o nome dos pacotes Java, o banco MySQL `carros` nem o histórico do repositório.
 
 ## 2. Como o sistema funciona
 
@@ -44,7 +46,7 @@ O Django utiliza um pequeno banco SQLite local **somente para sessões de acesso
 | Segurança | Login por e-mail e senha, BCrypt, JWT (1 hora), perfis ADMIN e CLIENTE |
 | Imagens | Arquivos JPG, JPEG, PNG e WebP, armazenados em `IMG/` |
 | Mensageria | RabbitMQ e registros de auditoria |
-| Testes | JUnit, Mockito, H2, Django Test Framework, Postman |
+| Testes | JUnit 5, Mockito, Spring Boot Test, MockMvc, H2, Django Test Framework, Selenium WebDriver (Chrome), Postman |
 | Versionamento e automação | Git, GitHub e GitHub Actions |
 
 ## 3. O que já foi feito
@@ -74,33 +76,57 @@ O Django utiliza um pequeno banco SQLite local **somente para sessões de acesso
 
 **Importante:** “Excluir acesso” não apaga o cliente do banco. A ação altera `ativo` para `false` (ou `0` no MySQL), preservando o histórico. O cliente desativado não consegue realizar um novo login. Tokens emitidos antes da desativação ainda podem continuar válidos até expirar; a revogação imediata é uma melhoria futura.
 
+
+### Semana 3 — Agendamento de Test Drive e identidade Brunno Car
+
+- Criação de agendamentos de **30 minutos**, associados ao cliente autenticado e ao veículo.
+- Consulta pública da disponibilidade por veículo, data e horário.
+- Validação de datas futuras, dias e horários de funcionamento e disponibilidade do veículo.
+- Bloqueio de horários conflitantes; a gravação usa transação e bloqueio pessimista do veículo para proteger reservas concorrentes.
+- Consulta de agendamentos do cliente em **Meus Test Drives**.
+- Cancelamento de reservas futuras com alteração de status para `CANCELADO` e registro de `cancelado_em`; o histórico permanece no MySQL e o horário é liberado para novas reservas.
+- Visão administrativa dos agendamentos com filtros por data e veículo, além das ações autorizadas de iniciar, concluir e cancelar.
+- Integração entre as telas Django, a API Spring Boot e o MySQL.
+- Renovação visual do frontend: **Brunno Car**, com logotipo, cores preto/dourado/cinza e estilo responsivo.
+- Testes específicos da entrega: **12 unitários Java, 9 de integração Spring Boot, 17 Django e 8 Selenium**.
+- **Selenium E2E: 8 testes executados, resultado `OK`, duração total de 254,353 segundos** (resultado comunicado após execução no computador de desenvolvimento).
+
+**Validações manuais realizadas:** cadastro e login do cliente, consulta de disponibilidade, criação de agendamento, bloqueio de reserva conflitante (HTTP 409), consulta administrativa, cancelamento, persistência do status no MySQL e liberação posterior do horário (`LIVRE`).
 ## 4. Estrutura das pastas
 
 ```text
 TSI4M-LojaCarro/
-├── .github/workflows/        # Automação do backend
-├── database/                 # Script do MySQL
+├── .github/workflows/              # Automação de testes Java
+├── database/                       # Script SQL do banco carros
 ├── src/
-│   ├── main/java/            # Spring Boot: controllers, services, models etc.
-│   ├── main/resources/       # Configurações Java
-│   └── test/java/            # Testes Java
+│   ├── main/java/                  # Spring Boot: controllers, services, models, DTOs
+│   │   └── .../LojaCarro/
+│   │       ├── controllers/AgendamentoController.java
+│   │       └── services/AgendamentoService.java
+│   ├── main/resources/             # Configurações Java
+│   └── test/java/                  # Testes unitários e de integração Java
 ├── frontend/
 │   ├── catalogo/
-│   │   ├── templates/        # Páginas HTML
-│   │   ├── static/           # CSS e imagens estáticas
-│   │   ├── api.py            # Comunicação com o Spring Boot
-│   │   ├── forms.py          # Formulários
-│   │   ├── views.py          # Páginas e ações
-│   │   └── test*.py          # Testes Django
-│   ├── config/               # Configurações do Django
+│   │   ├── templates/catalogo/     # Páginas e formulários HTML
+│   │   ├── static/catalogo/        # Estilos premium e logotipo
+│   │   ├── api.py                  # Comunicação HTTP com Spring Boot
+│   │   ├── agendamentos_api.py     # Chamadas REST para Test Drives
+│   │   ├── forms_agendamentos.py   # Validação do formulário
+│   │   ├── views_agendamentos.py   # Telas do cliente e do administrador
+│   │   └── test_agendamentos.py    # Testes automatizados Django
+│   ├── tests_e2e/                   # Testes Selenium (adicionar ao Git)
+│   │   └── test_selenium_brunno_car.py
+│   ├── config/                     # Configuração Django
 │   ├── manage.py
 │   ├── requirements.txt
-│   └── README.md             # Detalhes específicos do frontend
-├── IMG/                      # Fotos enviadas (não versionar)
+│   └── README.md
+├── IMG/                            # Fotos enviadas em desenvolvimento
 ├── pom.xml
-├── mvnw.cmd                   # Maven Wrapper para Windows
-└── README.MD                 # Este guia
+├── mvnw.cmd
+└── README.MD                       # Este guia
 ```
+
+> **Observação:** a suíte Selenium foi executada localmente, mas o arquivo `frontend/tests_e2e/test_selenium_brunno_car.py` ainda não foi encontrado na branch remota no momento desta atualização documental. É necessário versioná-lo para que outras pessoas consigam repetir os testes somente com um clone do repositório.
 
 ## 5. Como executar no Windows (IntelliJ + PowerShell)
 
@@ -224,6 +250,9 @@ Endereços úteis:
 | Clientes cadastrados | `http://127.0.0.1:8000/painel/clientes/` |
 | Novo cliente (admin) | `http://127.0.0.1:8000/painel/clientes/novo/` |
 | Novo veículo (admin) | `http://127.0.0.1:8000/painel/veiculos/novo/` |
+| Agendar Test Drive | `http://127.0.0.1:8000/veiculos/{id}/agendar/` |
+| Meus Test Drives | `http://127.0.0.1:8000/meus-agendamentos/` |
+| Gestão de Test Drives | `http://127.0.0.1:8000/painel/agendamentos/` |
 
 O administrador pode gerenciar os carros e os clientes. Um cliente comum não pode entrar no painel.
 
@@ -246,63 +275,177 @@ O administrador pode gerenciar os carros e os clientes. Um cliente comum não po
 | PATCH | `/carro/{id}/vender` | ADMIN |
 | DELETE | `/carro/{id}` | ADMIN (desativação lógica) |
 | GET | `/carro/logs` | ADMIN |
+| GET | `/api/agendamentos/disponibilidade?carroId={id}&inicio={dataHora}` | Público |
+| POST | `/api/agendamentos` | CLIENTE |
+| GET | `/api/agendamentos/meus` | CLIENTE |
+| GET | `/api/agendamentos/{id}` | Cliente proprietário ou ADMIN |
+| PATCH | `/api/agendamentos/{id}/cancelar` | Cliente proprietário ou ADMIN |
+| GET | `/api/agendamentos/admin` | ADMIN |
+| PATCH | `/api/agendamentos/{id}/iniciar` | ADMIN |
+| PATCH | `/api/agendamentos/{id}/concluir` | ADMIN |
 
 O cadastro e a edição de carros enviam duas partes `multipart/form-data`: `dados`, com JSON e tipo `application/json`, e `foto`, com a imagem (obrigatória no cadastro e opcional na edição).
 
 ## 7. Testes realizados e como repetir
 
-### O que já foi confirmado manualmente
+A validação da Semana 3 usa quatro níveis complementares, além dos testes manuais no Postman e no navegador.
 
-- A API Java retornou seis veículos que também apareciam no MySQL e no catálogo Django, com preços, fotos e filtros corretos.
-- O catálogo apresentou detalhes dos veículos e ocultou os inativos.
-- O login do administrador abriu o painel; o cliente não teve acesso administrativo.
-- O cadastro de veículo com imagem funcionou e apareceu no catálogo público.
-- A edição do veículo, a mudança para `VENDIDO`, a desativação e a volta para `DISPONIVEL` funcionaram.
-- A listagem de clientes funcionou.
-- A opção **Excluir acesso** desativou uma conta de teste: o campo `ativo` passou a `0` no MySQL e uma nova tentativa de login foi rejeitada.
-- A criação administrativa de clientes foi implementada, mas deve ser validada separadamente no navegador caso ainda não tenha sido testada.
+### 7.1. Resumo dos testes específicos da Semana 3
 
-### Testes Java
+| Tipo de teste | Ferramentas | Arquivo principal | Casos implementados | Situação |
+| --- | --- | --- | ---: | --- |
+| Unitários Java | JUnit 5, Mockito | `AgendamentoServiceTest.java` | 12 | Implementados; execução abrangida pela suíte Maven |
+| Integração Java | Spring Boot Test, MockMvc, H2 | `AgendamentoIntegracaoTest.java` | 9 | Implementados; execução abrangida pela suíte Maven |
+| Frontend Django | Django TestCase e mocks da API | `test_agendamentos.py` | 17 | Implementados; execução via Django |
+| Interface real / E2E | Selenium WebDriver, Chrome, Python `unittest` | `tests_e2e/test_selenium_brunno_car.py` | 8 | **8/8 aprovados — `OK`** |
+| **Total específico** | | | **46** | Consulte o resultado individual de cada ferramenta |
 
-Na raiz do projeto, com o ambiente Java configurado:
+> Os 46 são o total dos **casos identificados nesses quatro arquivos da Semana 3**, não o total de testes de todo o repositório. Não foi apresentado aqui um log novo e completo do Maven e do Django para atribuir status final a todas as demais suítes.
+
+### 7.2. Testes unitários — JUnit e Mockito
+
+Arquivo: `src/test/java/br/org/edu/ifrn/LojaCarro/services/AgendamentoServiceTest.java`.
+
+Cobrem criação de reservas de 30 minutos, auditoria, conflitos de horário, clientes inativos, veículos vendidos, datas passadas, horário de funcionamento, disponibilidade, cancelamento, autorização e filtros administrativos.
+
+Na **raiz do projeto**, execute:
 
 ```powershell
-$env:RABBITMQ_ENABLED = "false"
 .\mvnw.cmd clean test
 ```
 
-Na Semana 1, **24 testes Java passaram**. Depois disso foram acrescentados testes para a gestão de clientes e corrigida uma chamada ambígua ao método `enviar`. Por isso, o total atualizado deve ser conferido na próxima execução completa do Maven; não reutilize o número antigo como se fosse o resultado atual.
+O comando também executa os demais testes Java do projeto. Em uma execução anterior da Semana 3, a suíte Java apresentou **50 testes sem falhas**, resultado que deve ser novamente conferido quando o código for alterado.
 
-### Testes Django
+### 7.3. Testes de integração — Spring Boot, MockMvc e H2
+
+Arquivo: `src/test/java/br/org/edu/ifrn/LojaCarro/controllers/AgendamentoIntegracaoTest.java`.
+
+Incluem login JWT, rotas protegidas, persistência no H2, conflitos HTTP 409, cancelamento e reutilização do horário, isolamento de reservas entre clientes e operações exclusivas do administrador.
+
+O mesmo comando Maven executa esses testes:
+
+```powershell
+.\mvnw.cmd clean test
+```
+
+O H2 é usado no ambiente de testes automatizados; em uso normal, os dados são persistidos no MySQL `carros`.
+
+### 7.4. Testes do frontend — Django
+
+Arquivo: `frontend/catalogo/test_agendamentos.py`.
+
+Os testes abrangem autorização das páginas, autenticação de sessão, formulário de Test Drive, apresentação de horários livres ou ocupados, criação, cancelamento, proteção CSRF e gestão administrativa.
 
 No terminal da pasta `frontend`:
 
 ```powershell
+.\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test catalogo -v 2
 ```
 
-A primeira versão do catálogo passou em **8 testes**. Após login e painel administrativo, **26 testes passaram**, sem falhas. A atualização de gestão de clientes acrescentou mais nove testes; execute novamente o comando para confirmar a versão atual.
+O Django TestCase usa mocks para a comunicação com a API em cenários específicos. O Selenium, descrito abaixo, complementa os testes verificando a integração real pelo navegador.
 
-Os testes automatizados utilizam dados e respostas simuladas quando apropriado. Por isso, também foram feitos os testes reais no navegador com Spring Boot e MySQL.
+### 7.5. Testes Selenium — navegação de ponta a ponta (E2E)
 
-### GitHub Actions
+Arquivo: `frontend/tests_e2e/test_selenium_brunno_car.py` (suíte local a ser adicionada ao repositório).
 
-O workflow `.github/workflows/maven.yml` executa compilação e testes **Java** na branch `TrabalhoFinal`. A última execução publicada antes desta atualização passou: [ver GitHub Actions](https://github.com/Brunno2m/TSI4M-LojaCarro/actions/runs/44107279404).
+A suíte contém oito cenários: identidade visual e navegação inicial, catálogo, acesso à área restrita, login de cliente, agendamento/cancelamento/liberação de horário, bloqueio de acesso administrativo ao cliente, painel de reservas e conflito entre clientes.
 
-O pipeline ainda precisa ser ampliado para executar também os testes do Django.
+**Resultado obtido no ambiente de desenvolvimento:**
 
-## 8. O que falta desenvolver
+```text
+Ran 8 tests in 254.353s
 
-- Regras completas de agendamento de Test Drive: criação, horários, conflitos, cancelamento e permissões.
-- Integração das telas de Test Drive no Django.
-- Mais testes de integração com MockMvc no backend.
-- Testes automatizados Django no GitHub Actions.
-- Verificação ponta a ponta da mensageria RabbitMQ e da persistência dos eventos de auditoria.
-- Revisão de configurações antigas que possam conter credenciais e preparação para implantação em nuvem.
+OK
+```
+
+Isso significa **oito executados, oito aprovados, nenhuma falha e nenhum teste ignorado**, conforme resultado informado ao final da execução.
+
+**Pré-requisitos:** Chrome, Selenium instalado no ambiente virtual Python, Spring Boot ativo na porta `8080` e Django ativo na porta `8000`. Usar contas e veículos próprios para testes, pois cenários E2E criam e cancelam reservas no MySQL.
+
+Para instalar o Selenium, caso necessário:
+
+```powershell
+cd frontend
+.\.venv\Scripts\python.exe -m pip install selenium
+```
+
+Abra três terminais: um com o Spring Boot, outro com o servidor Django e um terceiro para o Selenium.
+
+**Terminal Django (`frontend`):**
+
+```powershell
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+```
+
+**Terminal Selenium (`frontend`):**
+
+```powershell
+$env:E2E_CARRO_ID = "6"  # Substituir pelo ID de um veículo disponível para testes
+$env:E2E_CLIENT_EMAIL = "cliente-teste@exemplo.com"
+$env:E2E_CLIENT_PASSWORD = Read-Host "Senha do cliente de teste"
+$env:E2E_ADMIN_EMAIL = "admin-teste@exemplo.com"
+$env:E2E_ADMIN_PASSWORD = Read-Host "Senha do administrador de teste"
+$env:E2E_CLIENTE2_EMAIL = "outro-cliente@exemplo.com"
+$env:E2E_CLIENTE2_PASSWORD = Read-Host "Senha do segundo cliente de teste"
+
+.\.venv\Scripts\python.exe -m unittest discover -s tests_e2e -p "test_*.py" -v
+```
+
+Utilize os e-mails das contas **efetivamente cadastradas** no ambiente de teste. As variáveis acima são apenas exemplos; senhas e tokens não devem ser versionados.
+
+Para executar mais devagar, acompanhando o navegador (modo demonstração):
+
+```powershell
+$env:E2E_DEMO = "1"
+$env:E2E_HEADLESS = "0"
+$env:E2E_STEP_DELAY = "3"
+$env:E2E_FINAL_DELAY = "10"
+$env:E2E_SCREENSHOT_ALL = "1"
+
+.\.venv\Scripts\python.exe -m unittest discover -s tests_e2e -p "test_*.py" -v
+```
+
+A suíte pode salvar capturas em `frontend/evidencias_selenium/`, conforme a configuração da versão instalada. A existência de capturas deve ser verificada antes de anexá-las à entrega. Não publique imagens com dados pessoais ou credenciais.
+
+### 7.6. Testes manuais — Postman, Django e MySQL
+
+Foram verificados: criação de agendamentos, retorno HTTP `409 Conflict` para horário ocupado, status `CANCELADO`, preenchimento de `cancelado_em`, liberação do horário (`LIVRE`), listagem no painel e fluxo de cancelamento do cliente.
+
+Exemplo de verificação no MySQL:
+
+```sql
+USE carros;
+SELECT id, usuario_id, carro_id, inicio, fim, status, cancelado_em
+FROM agendamento
+ORDER BY id DESC;
+```
+
+Esses testes manuais complementam a automação ao verificar a aplicação usando MySQL real.
+
+### 7.7. Integração contínua
+
+O workflow `.github/workflows/maven.yml` executa a suíte Java na branch `TrabalhoFinal`. A execução do Django e do Selenium no GitHub Actions ainda não foi configurada para esta documentação.
+
+Para uma apresentação acadêmica, recomenda-se arquivar capturas do Maven, Django, Selenium (`Ran 8 tests ... OK`) e telas do Test Drive, identificando data, cenário, expectativa e resultado.
+
+## 8. Pendências e melhorias futuras
+
+As funcionalidades centrais da Semana 3 — agendamento, consulta de disponibilidade, cancelamento, gestão administrativa e integração com o Django — **já foram implementadas e verificadas nos fluxos relatados**.
+
+Itens para evoluções posteriores:
+
+- Versionar a suíte Selenium local em `frontend/tests_e2e/` e, se desejado, arquivar evidências de execução no repositório sem dados sensíveis.
+- Ampliar o GitHub Actions para executar também os testes Django e, em ambiente apropriado, os testes Selenium.
+- Adicionar um teste automatizado específico com **requisições realmente simultâneas**, complementando os cenários de conflito sequencial.
+- Verificar ponta a ponta a mensageria RabbitMQ e a persistência dos eventos de auditoria.
+- Revisar configurações de produção, segredos, HTTPS, armazenamento de fotografias e implantação em nuvem.
+
+Essas melhorias não substituem os testes e fluxos já entregues na Semana 3.
 
 ## 9. Observações importantes
 
-Este é um projeto acadêmico em desenvolvimento. O ambiente descrito neste README é o **ambiente local de testes**, não uma configuração pronta para produção.
+Este é um projeto acadêmico em evolução, com as funcionalidades da Semana 3 implementadas e validadas localmente. O ambiente descrito neste README é o **ambiente local de testes**, não uma configuração pronta para produção.
 
 Antes de publicar a aplicação em um servidor, será necessário configurar HTTPS, `DJANGO_SECRET_KEY` estável, `DJANGO_DEBUG=false`, hosts permitidos, armazenamento de imagens, proteção de sessões e credenciais externas seguras. A aplicação Java também precisa passar por uma revisão do perfil `prod` e das configurações legadas do RabbitMQ.
 
