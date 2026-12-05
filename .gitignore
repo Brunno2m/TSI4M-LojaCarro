@@ -59,3 +59,9 @@ frontend/.env.*
 
 # Arquivos gerados
 frontend/staticfiles/
+
+# Semana 4 - NUNCA publicar credenciais locais nem chaves da AWS
+/deploy/.env.local
+/.env.deploy.local
+/.env.local
+*.pem

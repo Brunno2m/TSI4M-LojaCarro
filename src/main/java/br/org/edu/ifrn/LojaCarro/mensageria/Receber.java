@@ -16,6 +16,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -25,6 +26,7 @@ import java.util.Locale;
 
 /** Consumidor de auditoria: utiliza as configuracoes compartilhadas com Enviar. */
 @Component
+@ConditionalOnProperty(name = "app.audit.embedded-consumer.enabled", havingValue = "true")
 public class Receber {
 
     private static final Logger logger = LogManager.getLogger(Receber.class);
