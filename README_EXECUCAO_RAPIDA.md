@@ -1,0 +1,80 @@
+# Brunno Car — Execução rápida na VM AWS do professor
+
+Este é o modo **extrair e executar** para demonstração **apenas em localhost**, sem publicação na internet.
+
+## O que precisa estar pronto na máquina virtual
+
+- Java 17 (ou compatível), Python 3 com suporte a ambiente virtual e cliente MySQL.
+- Servidor MySQL **já ligado** e acessível em `127.0.0.1:3306`.
+- Conta do MySQL fornecida pelo professor: **usuário aluno, senha 12345**.
+- RabbitMQ em `127.0.0.1:5672` para a auditoria (pode estar desligado se for demonstrar primeiro só o site).
+- O usuário `aluno` precisa poder **criar o banco brunno** caso ainda não exista; se não tiver permissão, peça ao professor que crie o banco ou autorize a importação.
+- Internet na VM poderá ser necessária **somente na primeira execução**, para instalar pacotes Python.
+
+## Preparar o pacote no seu notebook Windows (uma vez)
+
+Depois de gerar os artefatos com `PREPARAR_DEPLOY_SEMANA4.ps1` e `GERAR_AUDITORIA_JAR.ps1`, execute na raiz do repositório:
+
+~~~powershell
+git pull --ff-only origin TrabalhoFinal
+powershell -ExecutionPolicy Bypass -File .\MONTAR_PACOTE_DEMO_AWS.ps1
+~~~
+
+O arquivo criado será **BrunnoCar_EXECUTAR_AWS.zip**, contendo backend JAR, auditoria JAR, frontend ZIP, schema_brunno.sql e iniciadores Windows/Linux. Envie esse único ZIP à VM do professor.
+
+## Na VM — só extrair e iniciar
+
+### Windows
+
+1. Extraia **BrunnoCar_EXECUTAR_AWS.zip** para uma pasta.
+2. Dê duplo clique em **INICIAR_DEMO_WINDOWS.bat**.
+3. Na primeira execução, se o banco não tiver usuários, informe o e-mail e a senha do administrador (mínimo 8 caracteres), ou pressione Enter para pular.
+4. Abra **http://127.0.0.1:8000/** no navegador **da própria VM**.
+
+Para desligar, dê duplo clique em **PARAR_DEMO_WINDOWS.bat**.
+
+### Ubuntu/Linux
+
+1. Extraia o ZIP em uma pasta (ex.: `~/BrunnoCar`).
+2. Abra um terminal nessa pasta e execute:
+
+~~~bash
+bash INICIAR_DEMO_LINUX.sh
+~~~
+
+3. Informe o e-mail e senha inicial do ADMIN se solicitado.
+4. Abra **http://127.0.0.1:8000/** no navegador **da própria VM**.
+
+Para desligar:
+
+~~~bash
+bash PARAR_DEMO_LINUX.sh
+~~~
+
+## O que o iniciador faz automaticamente
+
+1. Verifica se Java, Python, cliente MySQL e arquivos necessários estão disponíveis.
+2. Cria na pasta extraída o arquivo `.env.demo.local` com MySQL **aluno/12345**, banco **brunno** e chaves JWT/Django geradas no local.
+3. Testa a conexão MySQL e **cria o banco brunno e suas quatro tabelas somente se estiverem ausentes**. Se a estrutura estiver parcialmente criada, para e pede revisão; não apaga dados.
+4. Extrai o ZIP do frontend, cria o ambiente virtual Python (se necessário), instala dependências Django e migra apenas a tabela de sessões SQLite.
+5. Inicia o backend Java em **127.0.0.1:8080**, o worker de auditoria (se a porta RabbitMQ responder) e o frontend Django em **127.0.0.1:8000**.
+6. Registra arquivos de log na pasta **logs/** e PIDs para encerrar apenas os processos da demonstração.
+
+**Importante sobre o RabbitMQ:** o iniciador usa, inicialmente, `RABBITMQ_USER=aluno` e `RABBITMQ_PASSWORD=12345` **como hipótese baseada nos testes locais**. Essa conta **não foi confirmada para a VM AWS**. Se for diferente, abra o arquivo privado `.env.demo.local`, corrija apenas as duas variáveis e reinicie o iniciador. Se não houver RabbitMQ ativo, o site poderá iniciar com auditoria desativada; isso **não valida** o requisito de mensageria.
+
+## Endereços
+
+| Serviço | Endereço |
+| --- | --- |
+| Aplicação Django | http://127.0.0.1:8000/ |
+| API Spring Boot | http://127.0.0.1:8080/carro |
+| MySQL | 127.0.0.1:3306, banco brunno |
+| RabbitMQ | 127.0.0.1:5672, fila brunno |
+
+## Se algum serviço falhar
+
+Consulte **logs/backend.log**, **logs/auditoria-worker.log** e **logs/django.log** no Linux; no Windows os arquivos de log possuem extensões `.out.log` e `.err.log`.
+
+Se ocorrer erro de criação do banco, normalmente a conta aluno não possui privilégio CREATE DATABASE e o professor deverá autorizar essa operação.
+
+**Limitação:** este script foi preparado para simplificar a demonstração, mas a execução completa ainda deve ser testada na VM real. A automação não instala o MySQL/RabbitMQ e não representa configuração de produção; usa Django DEBUG=true e o servidor de desenvolvimento apenas em loopback. Não abra essas portas na internet.
