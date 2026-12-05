@@ -26,12 +26,13 @@ Na raiz do projeto:
 powershell -ExecutionPolicy Bypass -File .\PREPARAR_DEPLOY_SEMANA4.ps1
 ```
 
-O script executa `mvnw.cmd clean package` **com testes** e grava, em uma pasta já ignorada pelo Git:
+O script executa `mvnw.cmd clean package` **com testes** e grava o backend e o frontend em uma pasta ignorada pelo Git. Para gerar o JAR de auditoria independente, execute também `GERAR_AUDITORIA_JAR.ps1`: 
 
 ```text
 target/deploy-brunno-car/
 ├── BrunnoCar-backend.jar
 ├── BrunnoCar-frontend.zip
+├── BrunnoCar-auditoria.jar  # gerado pelo script separado
 └── schema_brunno.sql
 ```
 
@@ -69,7 +70,7 @@ mkdir -p IMG
 java -jar BrunnoCar-backend.jar --spring.profiles.active=deploy
 ```
 
-O SQL contém `CREATE DATABASE IF NOT EXISTS brunno` e `USE brunno`. Confirme primeiro se o usuário `aluno` tem permissão para criar o banco. Se não tiver, peça ao professor para criá-lo ou conceder a permissão necessária. **Não execute o script original `schema_carros_trabalho_final.sql` no servidor compartilhado.**
+O SQL gerado `schema_brunno.sql` contém `CREATE DATABASE IF NOT EXISTS brunno`. **Se o banco já existe na instância do professor, prefira `deploy/SCHEMA_BRUNNO_SEM_CREATE_DATABASE.sql`**, que somente seleciona `brunno` e cria tabelas ausentes. Verifique permissões e faça backup antes de qualquer importação. **Não execute o script original `schema_carros_trabalho_final.sql` no servidor compartilhado.**
 
 ## 4. Frontend Django
 
@@ -110,8 +111,8 @@ A pasta `IMG/` de fotos dos carros **não vai dentro do ZIP Django**: é armazen
 
 1. Verificar permissões administrativas e cliente com as contas de teste.
 2. Remover os valores de senha padrão e IP antigo de RabbitMQ dos perfis de desenvolvimento, em uma mudança separada e testada.
-3. Confirmar a arquitetura de **microserviço separado de logs** exigida no enunciado: hoje `Receber.java` está no mesmo projeto Java.
-4. Documentar DER, diagrama de arquitetura, endpoints e relatório de cobertura.
+3. **Microsserviço independente de logs implementado** em `auditoria-service/` e validado localmente; falta revalidar os eventos reais da aplicação na EC2. `Receber.java` permanece no backend por compatibilidade, porém desativado por padrão.
+4. DER, arquitetura e endpoints documentados em `docs/DER.md`, `docs/ARQUITETURA.md` e `docs/API.md`. Relatório de cobertura: usar a medição aceita pelo professor, sem presumir novos resultados.
 5. Implantar na EC2 do professor; registrar URL funcional e evidências da demonstração.
 6. Revalidar testes Java, Django e Selenium após as alterações para produção.
 
@@ -128,6 +129,8 @@ git push origin TrabalhoFinal
 ```
 
 Faça isso somente depois de confirmar `BUILD SUCCESS`, conferir que os arquivos estão corretos e que não há credenciais reais entre as alterações. O diretório `target/` já é ignorado pelo Git.
+
+**Nota de ambiente:** os scripts `.ps1` de inicialização requerem senha MySQL não vazia para o servidor. Para teste local em `carros` com usuário `root` e senha vazia, inicie o JAR de auditoria manualmente com variáveis de ambiente conforme `docs/VALIDACAO_E_DEPLOY.md`. Não execute os scripts de EC2 apontando para `brunno` no notebook.
 
 ## 7. Segurança do ambiente compartilhado
 
