@@ -95,7 +95,7 @@ password=$env:DB_PASSWORD
     $email = Read-Host 'Banco vazio. E-mail do primeiro ADMIN (Enter para pular)'
     if ($email) {
       $secret = Read-Host 'Senha do ADMIN, minimo 8 caracteres' -AsSecureString
-      $pw = (New-Object System.Net.NetworkCredential('', $secret)).Password
+      $pw = ([System.Net.NetworkCredential]::new('', $secret)).Password
       if ($pw.Length -lt 8) { Falhar 'Senha ADMIN deve ter 8+ caracteres.' }
       $env:ADMIN_BOOTSTRAP_ENABLED='true'
       $env:ADMIN_NOME='Administrador'
