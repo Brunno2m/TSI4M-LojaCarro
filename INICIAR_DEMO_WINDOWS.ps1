@@ -19,7 +19,7 @@ if (!$mysql) {
   }
 }
 if (!$mysql) { Falhar 'Cliente mysql.exe nao encontrado. Confira XAMPP ou instalacao MySQL.' }
-New-Item -ItemType Directory -Force (Join-Path $root 'logs'),(Join-Path $root 'IMG') | Out-Null
+New-Item -ItemType Directory -Force -Path @((Join-Path $root 'logs'),(Join-Path $root 'IMG')) | Out-Null
 $file = Join-Path $root '.env.demo.local'
 if (!(Test-Path $file)) {
   $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
@@ -113,8 +113,12 @@ if (!(Test-Path $python)) {
   else { & $py.Source -m venv (Join-Path $front '.venv') }
   if ($LASTEXITCODE -ne 0) { Falhar 'Falha criando venv Python.' }
 }
-& $python -c 'import django,requests' 2>$null
-if ($LASTEXITCODE -ne 0) {
+$modulosInstalados = $false
+try {
+  & $python -c 'import django,requests' 2>$null
+  $modulosInstalados = ($LASTEXITCODE -eq 0)
+} catch { $modulosInstalados = $false }
+if (!$modulosInstalados) {
   Write-Host 'Instalando Django e requests (necessita internet no primeiro uso)...'
   & $python -m pip install -r (Join-Path $front 'requirements.txt')
   if ($LASTEXITCODE -ne 0) { Falhar 'Erro ao instalar Django/requests.' }
