@@ -6,6 +6,8 @@
 
 > Este procedimento é para **demonstração local na VM**. Não é um tutorial de publicação aberta na internet. Mantenha as portas internas privadas. Se for necessário acesso externo real, será preciso configurar proxy reverso e HTTPS.
 
+> **Observação sobre GitHub público:** a senha `12345` foi fornecida para o ambiente acadêmico. Qualquer pessoa com acesso ao repositório público poderá lê-la. Mantenha o MySQL acessível apenas no ambiente autorizado; peça ao professor para trocar essa credencial após a atividade, se aplicável.
+
 ## 0. Identificar o pacote e o sistema operacional
 
 O pacote de entrega preparado no notebook deve conter:
@@ -52,13 +54,13 @@ Você deve encontrar os dois JARs, o ZIP do Django e `schema_brunno.sql`. Se nã
 
 ## 2. Verificar MySQL antes de criar qualquer banco
 
-**Credenciais MySQL confirmadas na mensagem do professor:** usuário `aluno` e senha fornecida em sala. Para evitar expor a senha em repositório público, ela não é reproduzida neste arquivo; informe-a somente no prompt ou no `.env.local` privado da VM.
+**Credenciais MySQL informadas pelo professor para este laboratório:** usuário `aluno`, senha `12345`. Esta senha é compartilhada para a atividade; não deve ser reutilizada em outros ambientes. A credencial do RabbitMQ da VM deve ser confirmada separadamente.
 
 ~~~bash
 mysql -h 127.0.0.1 -P 3306 -u aluno -p -e "SELECT CURRENT_USER(); SHOW DATABASES LIKE 'brunno';"
 ~~~
 
-Quando aparecer `Enter password:`, informe a senha **da conta `aluno`**, conforme a mensagem do professor (não a senha do RabbitMQ, a menos que tenham sido explicitamente definidas iguais). A senha não fica visível na tela.
+Quando aparecer `Enter password:`, digite **`12345`** para a conta MySQL `aluno`. A senha não fica visível na tela. Não use automaticamente essa senha para o RabbitMQ sem conferir com o professor.
 
 - **Se `brunno` não existir:** confirme com o professor que a conta `aluno` possui privilégio `CREATE DATABASE` e execute a importação abaixo. Se não tiver permissão, solicite que o professor crie o banco `brunno` ou conceda as permissões necessárias; depois importe as tabelas conforme a orientação dele.
 - **Se `brunno` já existir:** verifique as tabelas; não sobrescreva dados existentes.
@@ -105,7 +107,7 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_NAME=brunno
 DB_USER=aluno
-DB_PASSWORD='SENHA_MYSQL_A_CONFIRMAR'
+DB_PASSWORD='12345'
 
 # Segurança JWT
 JWT_SECRET_BASE64='CHAVE_BASE64_GERADA'
@@ -128,7 +130,7 @@ API_BASE_URL=http://127.0.0.1:8080
 DJANGO_SECRET_KEY='CHAVE_DJANGO_GERADA'
 ~~~
 
-**No `.env.local` privado, substitua `SENHA_MYSQL_A_CONFIRMAR` pela senha da conta MySQL `aluno` informada pelo professor.** Não utilize `root/root` nem a senha vazia do seu notebook. Não versionar o `.env.local` nem registrar credenciais em capturas de tela.
+**Para a demonstração, utilize `DB_USER=aluno` e `DB_PASSWORD='12345'`, conforme instrução do professor.** Não utilize `root/root` nem a senha vazia do notebook. O arquivo `.env.local` contém também segredos gerados especificamente para a VM e, por isso, continua fora do GitHub.
 
 Gere as duas chaves na VM, em comandos separados:
 
@@ -293,7 +295,7 @@ Se for XAMPP, use o executável diretamente:
 & "C:\xampp\mysql\bin\mysql.exe" -h 127.0.0.1 -P 3306 -u aluno -p -e "SHOW DATABASES LIKE 'brunno';"
 ~~~
 
-Digite a senha fornecida pelo professor para a conta MySQL `aluno`. Se não for XAMPP, use o caminho correto para `mysql.exe`.
+Digite **`12345`** para a conta MySQL `aluno`. Se não for XAMPP, use o caminho correto para `mysql.exe`.
 
 Para importar o arquivo, a opção mais simples no Windows é abrir **phpMyAdmin**, acessar a seção **Importar** e selecionar `schema_brunno.sql`. Se o banco já existir e contiver tabelas, confira seu conteúdo **antes de importar**. Se o usuário não tiver permissão de criação, solicite-a ao professor.
 
@@ -360,7 +362,7 @@ Acesse **http://127.0.0.1:8000/** no navegador da VM.
 | Sintoma | Verificar |
 | --- | --- |
 | `mysql` não reconhecido | Caminho do executável, por exemplo `C:\xampp\mysql\bin\mysql.exe` |
-| `Access denied for user 'aluno'` | Confirmar senha e privilégios da conta aluno; não redefinir credenciais do servidor compartilhado |
+| `Access denied for user 'aluno'` | Testar a senha de laboratório `12345`, conferir host/permissões e consultar o professor se persistir; não redefinir senhas do servidor compartilhado |
 | `Unknown database 'brunno'` | Criar/importar `schema_brunno.sql` com permissão |
 | `Schema-validation: missing table` | Conferir se importou o SQL no banco `brunno` |
 | `CannotGetJdbcConnectionException` | Banco ativo, senha MySQL, host, porta e DB_NAME |
