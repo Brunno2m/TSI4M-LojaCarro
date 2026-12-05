@@ -8,7 +8,7 @@ Projeto da disciplina **Desenvolvimento Web na Nuvem**, do Instituto Federal do 
 **Identidade visual:** **Brunno Car**, com tema premium em preto, dourado e cinza.  
 **Última atualização documental:** 04/12/2026.
 
-**Guia prático para demonstração na máquina do professor:** [README de execução AWS em localhost](README_EXECUCAO_AWS_LOCALHOST.md). Inclui MySQL do professor com usuário `aluno` (senha configurada somente na VM), criação do banco `brunno`, inicialização dos dois JARs e frontend Django em Linux ou Windows.
+**Guia prático para demonstração na máquina do professor:** [README de execução AWS em localhost](README_EXECUCAO_AWS_LOCALHOST.md). Inclui MySQL do professor com usuário `aluno` e senha de laboratório `12345`, criação do banco `brunno`, inicialização dos dois JARs e frontend Django em Linux ou Windows.
 
 ## 1. Sobre o projeto
 
