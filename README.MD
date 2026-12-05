@@ -4,9 +4,9 @@ Projeto da disciplina **Desenvolvimento Web na Nuvem**, do Instituto Federal do 
 
 **Repositório:** [Brunno2m/TSI4M-LojaCarro](https://github.com/Brunno2m/TSI4M-LojaCarro/tree/TrabalhoFinal)  
 **Branch:** `TrabalhoFinal`  
-**Situação:** funcionalidades das **Semanas 1, 2 e 3** implementadas; fluxos de Test Drive validados no navegador e pelo Postman.  
+**Situação:** Semanas **1, 2 e 3** implementadas; **Semana 4** com JARs do backend e auditoria independente gerados, ZIP Django preparado e integração RabbitMQ → MySQL validada localmente. **Deploy AWS pendente.**  
 **Identidade visual:** **Brunno Car**, com tema premium em preto, dourado e cinza.  
-**Última atualização documental:** 30/11/2026.
+**Última atualização documental:** 04/12/2026.
 
 ## 1. Sobre o projeto
 
@@ -28,7 +28,7 @@ Spring Boot (http://localhost:8080)
     v                 v
 MySQL (carros)    Pasta IMG/ (fotografias)
 
-Spring Boot também pode enviar eventos de auditoria ao RabbitMQ.
+Spring Boot publica eventos na fila `brunno` do RabbitMQ. Um **microsserviço independente**, em `auditoria-service/`, consome esses eventos e grava os registros na tabela MySQL `log_operacao`. O consumidor legado do backend está desativado por padrão.
 ```
 
 O **Django mostra as páginas e recebe os formulários**. O **Spring Boot aplica as regras do sistema, valida o JWT e acessa o MySQL**. Os dados de usuários e veículos não são gravados diretamente pelo Django.
@@ -45,7 +45,8 @@ O Django utiliza um pequeno banco SQLite local **somente para sessões de acesso
 | Sessões do frontend | SQLite local do Django |
 | Segurança | Login por e-mail e senha, BCrypt, JWT (1 hora), perfis ADMIN e CLIENTE |
 | Imagens | Arquivos JPG, JPEG, PNG e WebP, armazenados em `IMG/` |
-| Mensageria | RabbitMQ e registros de auditoria |
+| Mensageria | RabbitMQ com fila `brunno` e confirmação manual após gravação |
+| Microsserviço independente | Spring Boot, JDBC e MySQL para auditoria |
 | Testes | JUnit 5, Mockito, Spring Boot Test, MockMvc, H2, Django Test Framework, Selenium WebDriver (Chrome), Postman |
 | Versionamento e automação | Git, GitHub e GitHub Actions |
 
@@ -92,6 +93,27 @@ O Django utiliza um pequeno banco SQLite local **somente para sessões de acesso
 - **Selenium E2E: 8 testes executados, resultado `OK`, duração total de 254,353 segundos** (resultado comunicado após execução no computador de desenvolvimento).
 
 **Validações manuais realizadas:** cadastro e login do cliente, consulta de disponibilidade, criação de agendamento, bloqueio de reserva conflitante (HTTP 409), consulta administrativa, cancelamento, persistência do status no MySQL e liberação posterior do horário (`LIVRE`).
+### Semana 4 — Auditoria independente e preparação da implantação
+
+O projeto passou a conter um **microsserviço de auditoria independente** (`auditoria-service/`), que gera o arquivo `BrunnoCar-auditoria.jar`. O backend Spring Boot publica eventos na fila RabbitMQ `brunno`; o microsserviço consome e persiste os eventos no MySQL. O consumidor legado `Receber.java` fica desativado por padrão e só é inicializado se `app.audit.embedded-consumer.enabled=true` for configurada.
+
+**Validação local em 04/12/2026:** mensagens de teste foram consumidas do RabbitMQ e gravadas na tabela `carros.log_operacao`, confirmadas no phpMyAdmin. Os artefatos `BrunnoCar-backend.jar`, `BrunnoCar-auditoria.jar`, `BrunnoCar-frontend.zip` e `schema_brunno.sql` foram gerados no computador do desenvolvedor; arquivos compilados permanecem fora do GitHub. **A EC2 do professor ainda não foi implantada nem validada.**
+
+Na raiz do projeto Windows:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\PREPARAR_DEPLOY_SEMANA4.ps1
+powershell -ExecutionPolicy Bypass -File .\GERAR_AUDITORIA_JAR.ps1
+```
+
+O script de deploy gera o SQL `schema_brunno.sql` com `CREATE DATABASE`; **se o professor já forneceu o banco `brunno`**, use o arquivo versionado `deploy/SCHEMA_BRUNNO_SEM_CREATE_DATABASE.sql`, após conferir backup e permissões.
+
+**Ambientes distintos:** no Windows, os testes de auditoria foram feitos no banco `carros`, usuário `root` e **senha vazia**. Os scripts `INICIAR_AUDITORIA_SEMANA4.ps1` e `INICIAR_BRUNNOCAR_DEPLOY.ps1` leem `deploy/.env.local` e **exigem senha de banco preenchida**; portanto, para esse teste específico sem senha, inicie o worker manualmente com as variáveis `DB_NAME=carros`, `DB_USER=root` e `DB_PASSWORD=""` no mesmo PowerShell. Para a AWS, configure o banco `brunno` e as credenciais próprias do servidor, nunca salvas no GitHub.
+
+**Documentação complementar:** [arquitetura e fluxos](docs/ARQUITETURA.md), [DER](docs/DER.md), [API REST](docs/API.md) e [validação/deploy AWS](docs/VALIDACAO_E_DEPLOY.md).
+
+**Limitação conhecida:** a entrega RabbitMQ é *ao menos uma vez*; falhas podem ocasionar duplicatas de auditoria. Não há idempotência nem DLQ implementadas no microsserviço atual.
+
 ## 4. Estrutura das pastas
 
 ```text
@@ -438,14 +460,14 @@ Itens para evoluções posteriores:
 - Versionar a suíte Selenium local em `frontend/tests_e2e/` e, se desejado, arquivar evidências de execução no repositório sem dados sensíveis.
 - Ampliar o GitHub Actions para executar também os testes Django e, em ambiente apropriado, os testes Selenium.
 - Adicionar um teste automatizado específico com **requisições realmente simultâneas**, complementando os cenários de conflito sequencial.
-- Verificar ponta a ponta a mensageria RabbitMQ e a persistência dos eventos de auditoria.
+- Revalidar na EC2 a auditoria de operações reais da aplicação; a gravação de mensagens de teste já foi validada localmente.
 - Revisar configurações de produção, segredos, HTTPS, armazenamento de fotografias e implantação em nuvem.
 
 Essas melhorias não substituem os testes e fluxos já entregues na Semana 3.
 
 ## 9. Observações importantes
 
-Este é um projeto acadêmico em evolução, com as funcionalidades da Semana 3 implementadas e validadas localmente. O ambiente descrito neste README é o **ambiente local de testes**, não uma configuração pronta para produção.
+Este é um projeto acadêmico em evolução: as funcionalidades da Semana 3 estão implementadas; o empacotamento e a auditoria independente da Semana 4 foram validados localmente, mas o deploy AWS continua pendente. O ambiente descrito neste README é o **ambiente local de testes**, não uma configuração pronta para produção.
 
 Antes de publicar a aplicação em um servidor, será necessário configurar HTTPS, `DJANGO_SECRET_KEY` estável, `DJANGO_DEBUG=false`, hosts permitidos, armazenamento de imagens, proteção de sessões e credenciais externas seguras. A aplicação Java também precisa passar por uma revisão do perfil `prod` e das configurações legadas do RabbitMQ.
 
