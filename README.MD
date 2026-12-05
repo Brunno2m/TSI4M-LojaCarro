@@ -8,6 +8,8 @@ Projeto da disciplina **Desenvolvimento Web na Nuvem**, do Instituto Federal do 
 **Identidade visual:** **Brunno Car**, com tema premium em preto, dourado e cinza.  
 **Última atualização documental:** 04/12/2026.
 
+**Guia prático para demonstração na máquina do professor:** [README de execução AWS em localhost](README_EXECUCAO_AWS_LOCALHOST.md). Inclui MySQL root/root (após confirmação), criação do banco `brunno`, inicialização dos dois JARs e frontend Django em Linux ou Windows.
+
 ## 1. Sobre o projeto
 
 A **Brunno Car** é a identidade visual e comercial do projeto de software **LojaCarro**. A aplicação simula uma concessionária de veículos: visitantes podem consultar o catálogo, ver fotografias, pesquisar carros e consultar detalhes. Clientes podem criar conta, entrar e **agendar Test Drives de 30 minutos**. Administradores gerenciam veículos, clientes e reservas.
