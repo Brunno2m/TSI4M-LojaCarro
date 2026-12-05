@@ -7,7 +7,7 @@ Este kit serve para **a instancia de laboratorio informada pelo professor**. Os 
 - Banco `brunno` em `localhost:3306`, usuario `aluno`, senha informada em sala (preenchida localmente).
 - Broker `localhost:5672`, usuario `aluno`, senha de laboratorio, filas de envio e recebimento `brunno`.
 - A classe Java `Enviar` usa as variaveis `RABBITMQ_USER`, `RABBITMQ_PASSWORD`, `RABBITMQ_HOST`, `RABBITMQ_QUEUE`; `Receber` usa `RABBITMQ_RECEIVE_QUEUE`. O kit fornece ambas, incluindo o alias `RABBITMQ_USERNAME`.
-- O consumidor `Receber` grava os eventos recebidos em `brunno.log_operacao`; mensagens de diagnostico tambem vao para `logs/auditoria.log`.
+- O microsserviço independente `auditoria-service/` consome a fila `brunno` e grava em `brunno.log_operacao`. A classe legada `Receber` permanece desativada por padrão para evitar consumo concorrente.
 - Chave JWT independente para o servidor gerada aleatoriamente. Se trocar a chave depois, os tokens anteriores deixam de ser validos.
 - `application-dev.properties` preserva por padrao seu banco **local** `carros`, com MySQL `root` (ou `DB_USER`, se definido). Para a aula use exclusivamente o perfil `deploy`.
 
@@ -31,10 +31,10 @@ Este kit serve para **a instancia de laboratorio informada pelo professor**. Os 
 
 - Em um cliente autenticado, cadastre um Test Drive de um veiculo existente e cancele o agendamento antes da hora marcada.
 - Com `RABBITMQ_ENABLED=true` e com broker autenticado, o produtor imprime `[RABBITMQ] Mensagem publicada na fila: brunno` em caso de confirmacao.
-- O consumidor imprime `[AUDITORIA] Registro recebido e salvo. ID: ...` quando persiste a mensagem.
+- O microsserviço independente imprime `[AUDITORIA] Evento gravado: ...` quando persiste a mensagem.
 - Execute `deploy/VERIFICAR_AUDITORIA.sql` no MySQL. Os eventos tambem aparecem no arquivo `logs/auditoria.log` quando o nivel de log apropriado esta habilitado.
 - Se nao aparecer registro, verifique `RABBITMQ_USER`, `RABBITMQ_PASSWORD`, as permissoes para declarar/consumir a fila, e a tabela `brunno.log_operacao`.
-- Se `RABBITMQ_QUEUE` e `RABBITMQ_RECEIVE_QUEUE` tiverem o mesmo valor, o proprio backend pode consumir os eventos que publicou. Isso demonstra envio e consumo, **mas nao satisfaz sozinho o requisito de um microsservico de logs separado** do RF07; essa separacao ainda precisa ser implementada/validada.
+- As variáveis `RABBITMQ_QUEUE` e `RABBITMQ_RECEIVE_QUEUE` devem apontar à fila `brunno`. O worker independente consome as mensagens; no backend mantenha `app.audit.embedded-consumer.enabled` desativada. A persistência RabbitMQ → MySQL foi validada localmente em 04/12/2026.
 
 ## Cuidados
 
@@ -42,4 +42,4 @@ Este kit serve para **a instancia de laboratorio informada pelo professor**. Os 
 - Mantenha `.env.local` fora do Git. Antes de commitar, confirme com `git status --short --ignored` ou `git check-ignore -v deploy/.env.local`.
 - Nao copie a pasta IMG local com dados reais sem necessidade. As imagens de demonstracao devem ser transferidas de forma controlada.
 - `spring.jpa.hibernate.ddl-auto=validate` nao cria tabelas. O SQL deve ser executado **uma vez** no banco certo, evitando sobrescrever um banco existente.
-- A configuracao do Django para acesso externo, HTTPS e o service de logs separado continuam passos adicionais antes da entrega final.
+- A configuração do Django para acesso externo, HTTPS e a implantação do worker independente na EC2 continuam pendentes. Consulte `docs/VALIDACAO_E_DEPLOY.md`.
