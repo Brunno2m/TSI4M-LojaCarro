@@ -65,3 +65,7 @@ frontend/staticfiles/
 /.env.deploy.local
 /.env.local
 *.pem
+
+# Kit de demonstracao AWS (nao versionar configuracao gerada nem ZIP pesado)
+.env.demo.local
+/BrunnoCar_EXECUTAR_AWS.zip
