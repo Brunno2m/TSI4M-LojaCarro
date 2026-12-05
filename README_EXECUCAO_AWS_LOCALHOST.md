@@ -52,15 +52,15 @@ Você deve encontrar os dois JARs, o ZIP do Django e `schema_brunno.sql`. Se nã
 
 ## 2. Verificar MySQL antes de criar qualquer banco
 
-A senha **root** é uma possibilidade informada para o laboratório, **não uma credencial confirmada**.
+**Credenciais MySQL confirmadas na mensagem do professor:** usuário `aluno` e senha fornecida em sala. Para evitar expor a senha em repositório público, ela não é reproduzida neste arquivo; informe-a somente no prompt ou no `.env.local` privado da VM.
 
 ~~~bash
-mysql -h 127.0.0.1 -P 3306 -u root -p -e "SELECT CURRENT_USER(); SHOW DATABASES LIKE 'brunno';"
+mysql -h 127.0.0.1 -P 3306 -u aluno -p -e "SELECT CURRENT_USER(); SHOW DATABASES LIKE 'brunno';"
 ~~~
 
-Quando aparecer `Enter password:`, tente a senha fornecida pelo professor. **Se o professor confirmar que é root/root, digite `root`** nesse prompt. A senha não fica visível.
+Quando aparecer `Enter password:`, informe a senha **da conta `aluno`**, conforme a mensagem do professor (não a senha do RabbitMQ, a menos que tenham sido explicitamente definidas iguais). A senha não fica visível na tela.
 
-- **Se `brunno` não existir:** confirme com o professor que você pode criar seu banco e execute a importação abaixo.
+- **Se `brunno` não existir:** confirme com o professor que a conta `aluno` possui privilégio `CREATE DATABASE` e execute a importação abaixo. Se não tiver permissão, solicite que o professor crie o banco `brunno` ou conceda as permissões necessárias; depois importe as tabelas conforme a orientação dele.
 - **Se `brunno` já existir:** verifique as tabelas; não sobrescreva dados existentes.
 - **Se aparecer `Access denied`:** confirme usuário/senha/permissões com o professor; não tente mudar a senha do MySQL compartilhado.
 - **Se `mysql: command not found`:** o cliente MySQL pode não estar instalado ou acessível. Verifique um cliente disponibilizado ou solicite permissão para instalar somente o cliente.
@@ -70,13 +70,13 @@ Quando aparecer `Enter password:`, tente a senha fornecida pelo professor. **Se 
 O arquivo `schema_brunno.sql` gerado pelo projeto contém `CREATE DATABASE IF NOT EXISTS brunno` e `USE brunno`.
 
 ~~~bash
-mysql -h 127.0.0.1 -P 3306 -u root -p < schema_brunno.sql
+mysql -h 127.0.0.1 -P 3306 -u aluno -p < schema_brunno.sql
 ~~~
 
 Depois, valide:
 
 ~~~bash
-mysql -h 127.0.0.1 -P 3306 -u root -p -D brunno -e "SHOW TABLES;"
+mysql -h 127.0.0.1 -P 3306 -u aluno -p -D brunno -e "SHOW TABLES;"
 ~~~
 
 **Resultado esperado:** `usuario`, `carro`, `agendamento`, `log_operacao`. Se a conta não tiver privilégio `CREATE`, peça autorização/permissão ao professor.
@@ -100,11 +100,11 @@ SERVER=deploy
 BACKEND_BIND_HOST=127.0.0.1
 SERVER_PORT=8080
 
-# Banco principal — cenário provável: conta MySQL root
+# Banco principal — credencial informada pelo professor
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_NAME=brunno
-DB_USER=root
+DB_USER=aluno
 DB_PASSWORD='SENHA_MYSQL_A_CONFIRMAR'
 
 # Segurança JWT
@@ -112,7 +112,7 @@ JWT_SECRET_BASE64='CHAVE_BASE64_GERADA'
 ADMIN_BOOTSTRAP_ENABLED=false
 IMAGENS_DIRETORIO=IMG
 
-# RabbitMQ: credenciais PRÓPRIAS do broker (não presumir root/root)
+# RabbitMQ: credenciais PRÓPRIAS do broker (não presumir que a senha seja igual à do MySQL)
 RABBITMQ_ENABLED=true
 RABBITMQ_HOST=127.0.0.1
 RABBITMQ_PORT=5672
@@ -128,7 +128,7 @@ API_BASE_URL=http://127.0.0.1:8080
 DJANGO_SECRET_KEY='CHAVE_DJANGO_GERADA'
 ~~~
 
-**Se a senha MySQL for confirmada como root:** altere apenas `DB_PASSWORD='SENHA_MYSQL_A_CONFIRMAR'` para `DB_PASSWORD='root'` **no arquivo local privado**. Se for vazia, utilize `DB_PASSWORD=''`. Nunca copie a senha do banco para o README versionado.
+**No `.env.local` privado, substitua `SENHA_MYSQL_A_CONFIRMAR` pela senha da conta MySQL `aluno` informada pelo professor.** Não utilize `root/root` nem a senha vazia do seu notebook. Não versionar o `.env.local` nem registrar credenciais em capturas de tela.
 
 Gere as duas chaves na VM, em comandos separados:
 
@@ -207,7 +207,7 @@ set -a; source .env.local; set +a
 java -jar BrunnoCar-auditoria.jar
 ~~~
 
-**Esperado:** conexão ao RabbitMQ em `127.0.0.1:5672`, consumo da fila `brunno` e mensagens `[AUDITORIA] Evento gravado` quando houver eventos. Não confunda **senha MySQL root** com a credencial do RabbitMQ.
+**Esperado:** conexão ao RabbitMQ em `127.0.0.1:5672`, consumo da fila `brunno` e mensagens `[AUDITORIA] Evento gravado` quando houver eventos. Não confunda **a senha MySQL do usuário aluno** com a credencial do RabbitMQ.
 
 Se o broker **não estiver disponível**, não inicie o worker ainda; use `RABBITMQ_ENABLED=false` no ambiente do **backend**, reinicie-o e demonstre primeiro catálogo, login e agendamentos. Essa execução parcial **não valida auditoria**, que deverá ser testada depois.
 
@@ -267,7 +267,7 @@ No navegador:
 No MySQL:
 
 ~~~bash
-mysql -h 127.0.0.1 -u root -p -D brunno -e \
+mysql -h 127.0.0.1 -u aluno -p -D brunno -e \
 "SELECT id, entidade, acao, usuario_nome, detalhes, data_hora FROM log_operacao ORDER BY id DESC LIMIT 10;"
 ~~~
 
@@ -279,7 +279,7 @@ O resultado deve conter eventos **gerados por operações realizadas na VM**. Me
 
 Neste caso, extraia os arquivos em uma pasta, por exemplo `C:\BrunnoCar`, e abra **três janelas do PowerShell**.
 
-## B1. Conferir MySQL root/root e importar o SQL
+## B1. Conferir MySQL aluno e importar o SQL
 
 Verifique se o MySQL está acessível:
 
@@ -290,10 +290,10 @@ Test-NetConnection 127.0.0.1 -Port 3306
 Se for XAMPP, use o executável diretamente:
 
 ~~~powershell
-& "C:\xampp\mysql\bin\mysql.exe" -h 127.0.0.1 -P 3306 -u root -p -e "SHOW DATABASES LIKE 'brunno';"
+& "C:\xampp\mysql\bin\mysql.exe" -h 127.0.0.1 -P 3306 -u aluno -p -e "SHOW DATABASES LIKE 'brunno';"
 ~~~
 
-Digite `root` **somente se essa senha tiver sido confirmada**. Se não for XAMPP, use o caminho correto para `mysql.exe`.
+Digite a senha fornecida pelo professor para a conta MySQL `aluno`. Se não for XAMPP, use o caminho correto para `mysql.exe`.
 
 Para importar o arquivo, a opção mais simples no Windows é abrir **phpMyAdmin**, acessar a seção **Importar** e selecionar `schema_brunno.sql`. Se o banco já existir e contiver tabelas, confira seu conteúdo **antes de importar**. Se o usuário não tiver permissão de criação, solicite-a ao professor.
 
@@ -360,7 +360,7 @@ Acesse **http://127.0.0.1:8000/** no navegador da VM.
 | Sintoma | Verificar |
 | --- | --- |
 | `mysql` não reconhecido | Caminho do executável, por exemplo `C:\xampp\mysql\bin\mysql.exe` |
-| `Access denied for user 'root'` | Confirmar senha root/root; não redefinir credenciais do servidor compartilhado |
+| `Access denied for user 'aluno'` | Confirmar senha e privilégios da conta aluno; não redefinir credenciais do servidor compartilhado |
 | `Unknown database 'brunno'` | Criar/importar `schema_brunno.sql` com permissão |
 | `Schema-validation: missing table` | Conferir se importou o SQL no banco `brunno` |
 | `CannotGetJdbcConnectionException` | Banco ativo, senha MySQL, host, porta e DB_NAME |
@@ -385,4 +385,4 @@ Acesse **http://127.0.0.1:8000/** no navegador da VM.
 - [ ] Test Drive e auditoria validados no banco.
 - [ ] Evidências e prints da execução guardados sem senhas.
 
-**Segurança:** não publique `.env.local`, nem abra MySQL/RabbitMQ para acesso público. O cenário root/root é uma hipótese de laboratório, nunca uma credencial adequada a um serviço público. Para uma demonstração restrita a localhost, configure as aplicações apenas nos endereços de loopback.
+**Segurança:** não publique `.env.local`, nem abra MySQL/RabbitMQ para acesso público. Use a conta `aluno` indicada pelo professor; não há necessidade de tentar root/root. Para demonstração restrita a localhost, configure as aplicações somente nos endereços de loopback.
