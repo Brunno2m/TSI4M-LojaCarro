@@ -139,10 +139,19 @@ if (!$rabbit) {
 }
 $jarBack = '"' + (Join-Path $root 'BrunnoCar-backend.jar') + '"'
 $jarAudit = '"' + (Join-Path $root 'BrunnoCar-auditoria.jar') + '"'
-$b = Start-Process java.exe -ArgumentList @('-jar',$jarBack,'--spring.profiles.active=deploy') -WorkingDirectory $root -RedirectStandardOutput (Join-Path $root 'logs\backend.out.log') -RedirectStandardError (Join-Path $root 'logs\backend.err.log') -PassThru -WindowStyle Hidden
+# Forca senha explicitamente vazia no JDBC quando DB_PASSWORD nao tem conteudo.
+# Isso evita defaults de builds antigos que tentam conectar com senha.
+$backArgs = @('-jar', $jarBack, '--spring.profiles.active=deploy')
+$auditArgs = @('-jar', $jarAudit)
+if ([string]::IsNullOrEmpty($env:DB_PASSWORD)) {
+  $backArgs += '--spring.datasource.password='
+  $auditArgs += '--spring.datasource.password='
+  Write-Host '[Brunno Car] MySQL configurado com senha vazia para os dois JARs.'
+}
+$b = Start-Process java.exe -ArgumentList $backArgs -WorkingDirectory $root -RedirectStandardOutput (Join-Path $root 'logs\backend.out.log') -RedirectStandardError (Join-Path $root 'logs\backend.err.log') -PassThru -WindowStyle Hidden
 $b.Id | Set-Content (Join-Path $root 'logs\backend.pid')
 if ($rabbit) {
-  $a = Start-Process java.exe -ArgumentList @('-jar',$jarAudit) -WorkingDirectory $root -RedirectStandardOutput (Join-Path $root 'logs\auditoria.out.log') -RedirectStandardError (Join-Path $root 'logs\auditoria.err.log') -PassThru -WindowStyle Hidden
+  $a = Start-Process java.exe -ArgumentList $auditArgs -WorkingDirectory $root -RedirectStandardOutput (Join-Path $root 'logs\auditoria.out.log') -RedirectStandardError (Join-Path $root 'logs\auditoria.err.log') -PassThru -WindowStyle Hidden
   $a.Id | Set-Content (Join-Path $root 'logs\auditoria.pid')
 }
 $d = Start-Process $python -ArgumentList @('manage.py','runserver','127.0.0.1:8000','--noreload') -WorkingDirectory $front -RedirectStandardOutput (Join-Path $root 'logs\django.out.log') -RedirectStandardError (Join-Path $root 'logs\django.err.log') -PassThru -WindowStyle Hidden
