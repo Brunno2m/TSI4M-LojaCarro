@@ -3,6 +3,10 @@ package br.org.edu.ifrn.LojaCarro.config;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,13 +26,20 @@ import org.springframework.security.web.util.matcher.RegexRequestMatcher;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.util.Base64;
+import java.security.SecureRandom;
+import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Value("${app.jwt.secret-base64}")
+    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
+
+    @Value("${app.jwt.secret-base64:}")
     private String segredo;
+
+    @Autowired
+    private Environment environment;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -37,7 +48,26 @@ public class SecurityConfig {
 
     @Bean
     public SecretKey jwtSecretKey() {
-        byte[] chave = Base64.getDecoder().decode(segredo);
+        byte[] chave;
+        if (segredo == null || segredo.isBlank()) {
+            // Somente no perfil deploy (demonstração localhost): não bloquear
+            // a aplicação por ausência de JWT_SECRET_BASE64.
+            if (environment == null
+                    || !Arrays.asList(environment.getActiveProfiles()).contains("deploy")) {
+                throw new IllegalStateException(
+                        "Configure JWT_SECRET_BASE64 com pelo menos 32 bytes em Base64.");
+            }
+            chave = new byte[32];
+            new SecureRandom().nextBytes(chave);
+            log.warn("JWT demo: chave temporaria gerada em memoria. Tokens expiram ao reiniciar. "
+                    + "Use o iniciador AWS para preservar uma chave local entre execucoes.");
+        } else {
+            try {
+                chave = Base64.getDecoder().decode(segredo);
+            } catch (IllegalArgumentException e) {
+                throw new IllegalStateException("JWT_SECRET_BASE64 deve conter Base64 valido.", e);
+            }
+        }
         if (chave.length < 32) {
             throw new IllegalStateException("A chave JWT deve possuir pelo menos 32 bytes.");
         }
