@@ -22,6 +22,38 @@ powershell -ExecutionPolicy Bypass -File .\MONTAR_PACOTE_DEMO_AWS.ps1
 
 O arquivo criado será **BrunnoCar_EXECUTAR_AWS.zip**, contendo backend JAR, auditoria JAR, frontend ZIP, schema_brunno.sql e iniciadores Windows/Linux. Envie esse único ZIP à VM do professor.
 
+## Configuracao automatica dos JARs (sem digitar variaveis)
+
+A partir da atualizacao de 08/12/2026, os arquivos da branch `TrabalhoFinal` oferecem configuracoes **padrao apenas para a demonstracao em localhost**:
+
+- Perfil Spring Boot `deploy`: MySQL `127.0.0.1:3306`, banco `brunno`, usuario de laboratorio `aluno` e senha de laboratorio informada no enunciado/README, fila RabbitMQ `brunno`.
+- Microsservico de auditoria: os mesmos valores MySQL e RabbitMQ podem ser substituidos por variaveis locais caso as credenciais do broker da VM sejam diferentes.
+- Chave JWT: quando ausente, o backend gera uma chave aleatoria **temporaria** somente em `deploy`; o iniciador Windows gera e preserva uma chave no arquivo privado `.env.demo.local`, evitando perda dos tokens entre reinicios.
+- Django: por padrao usa a API em `http://127.0.0.1:8080` e pode criar chave de sessao efemera para demo; o iniciador gera chave local estavel.
+
+**Nao copie os valores padrao da demo para producao nem exponha as portas MySQL e RabbitMQ na internet.** A senha do RabbitMQ do professor ainda precisa de confirmacao.
+
+Na pasta extraida do ZIP Windows, use um dos atalhos:
+
+| Arquivo | Efeito |
+| --- | --- |
+| `INICIAR_DEMO_WINDOWS.bat` | Prepara a base (se autorizado), Django, backend e auditoria; recomendado para demonstracao completa |
+| `INICIAR_BACKEND_AWS.bat` | Executa **apenas** o backend, com configuracao da demo carregada automaticamente |
+| `INICIAR_AUDITORIA_AWS.bat` | Executa **apenas** o microsservico de logs, com configuracao da demo carregada automaticamente |
+
+Os dois atalhos isolados mostram os logs em primeiro plano e param com **Ctrl+C**. Os tres usam `.env.demo.local` se ele existir, ou criam o arquivo localmente (sem versiona-lo) se estiver ausente. Ao contrario do iniciador completo, os atalhos isolados **nao criam o banco nem instalam dependencias**, portanto prepare o esquema `brunno` primeiro. Nao execute o backend isolado ao mesmo tempo que o iniciador completo, pois ambos usam a porta 8080.
+
+Para reconstruir um pacote que contenha os **JARs novos** (as alteracoes de codigo Java **nao aparecem nos JARs antigos**), no notebook com o repositorio execute:
+
+~~~powershell
+git pull --ff-only origin TrabalhoFinal
+powershell -ExecutionPolicy Bypass -File .\PREPARAR_DEPLOY_SEMANA4.ps1
+powershell -ExecutionPolicy Bypass -File .\GERAR_AUDITORIA_JAR.ps1
+powershell -ExecutionPolicy Bypass -File .\MONTAR_PACOTE_DEMO_AWS.ps1
+~~~
+
+O resultado e `BrunnoCar_EXECUTAR_AWS.zip`. Leve a **versao regenerada** para a VM.
+
 ## Na VM — só extrair e iniciar
 
 ### Windows
