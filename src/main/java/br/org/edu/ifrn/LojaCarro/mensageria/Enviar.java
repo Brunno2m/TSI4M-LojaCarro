@@ -12,6 +12,9 @@ import com.rabbitmq.client.ConnectionFactory;
 import com.rabbitmq.client.MessageProperties;
 
 import org.springframework.context.annotation.Primary;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import java.util.Arrays;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
@@ -21,31 +24,31 @@ import java.nio.charset.StandardCharsets;
 public class Enviar {
 
     // Configurações pelas variáveis de ambiente
-    public static final boolean ENABLED =
+    public static volatile boolean ENABLED =
             Boolean.parseBoolean(
                     System.getenv().getOrDefault(
                             "RABBITMQ_ENABLED", "false"
                     )
             );
 
-    public static final String HOST =
+    public static volatile String HOST =
             System.getenv().getOrDefault(
                     "RABBITMQ_HOST", "localhost"
             );
 
-    public static final int PORT = 5672;
+    public static volatile int PORT = 5672;
 
-    public static final String USER =
+    public static volatile String USER =
             System.getenv().getOrDefault(
                     "RABBITMQ_USER", ""
             );
 
-    public static final String PASS =
+    public static volatile String PASS =
             System.getenv().getOrDefault(
                     "RABBITMQ_PASSWORD", ""
             );
 
-    public static final String DEFAULT_QUEUE =
+    public static volatile String DEFAULT_QUEUE =
             System.getenv().getOrDefault(
                     "RABBITMQ_QUEUE", "brunno"
             );
@@ -53,6 +56,24 @@ public class Enviar {
     protected static final ObjectMapper objectMapper =
             new ObjectMapper()
                     .registerModule(new JavaTimeModule());
+
+    // Em modo deploy, usa os valores do Spring (application-deploy.properties).
+    // Mantem os antigos valores de ambiente no perfil dev, evitando afetar testes locais.
+    // Os metodos de envio sao estaticos por compatibilidade com o codigo legado.
+    @Autowired
+    public void configurarPerfilDeploy(Environment springEnvironment) {
+        if (!Arrays.asList(springEnvironment.getActiveProfiles()).contains("deploy")) {
+            return;
+        }
+        ENABLED = Boolean.parseBoolean(
+                springEnvironment.getProperty("app.rabbitmq.enabled", "true"));
+        HOST = springEnvironment.getProperty("spring.rabbitmq.host", "127.0.0.1");
+        PORT = Integer.parseInt(
+                springEnvironment.getProperty("spring.rabbitmq.port", "5672"));
+        USER = springEnvironment.getProperty("spring.rabbitmq.username", "aluno");
+        PASS = springEnvironment.getProperty("spring.rabbitmq.password", "12345");
+        DEFAULT_QUEUE = springEnvironment.getProperty("rabbitmq.queue.log", "brunno");
+    }
 
     // Envio direto de mensagens ao RabbitMQ
     public static void enviarMensagem(
